@@ -146,7 +146,12 @@ class PluginTests(unittest.TestCase):
         class Boom(self.Fake):
             def execute_ssh_with_secret_password(self, *a, **k):
                 raise RuntimeError("auth failed")
-        self.assertEqual(Boom({}).get_data("poe_debug", *args), 2.0)
+        self.assertEqual(Boom({}).get_data("poe_debug", *args), 25.0)
+
+        class Weird(self.Fake):
+            def execute_ssh_with_secret_password(self, *a, **k):
+                raise RuntimeError("boom")
+        self.assertEqual(Weird({}).get_data("poe_debug", *args), 2.0)
 
         class NoHelper(PoEControllerPlugin):
             def __init__(self):
