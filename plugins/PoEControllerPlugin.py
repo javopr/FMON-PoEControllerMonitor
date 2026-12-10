@@ -134,7 +134,10 @@ def error_code(exc):
         return 26  # network: refused / unreachable
     if "ssh" in text:
         return 27  # other SSH error
-    return 2  # unclassified error(_Base):
+    return 2  # unclassified error
+
+
+class PoEControllerPlugin(_Base):
     textkey = "FortiSwitch-PSE_Controller"  # PENDING: confirm org prefix
 
     METRICS = [
