@@ -1,6 +1,6 @@
 import glob, os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "plugins"))
-from PoEControllerPlugin import parse_poe, PoEControllerPlugin  # noqa: E402
+from PoEControllerPlugin import parse_poe, PoEControllerPlugin, error_code  # noqa: E402
 
 S = os.path.join(os.path.dirname(__file__), "samples")
 
@@ -152,6 +152,18 @@ class PluginTests(unittest.TestCase):
             def __init__(self):
                 pass
         self.assertEqual(NoHelper().get_data("poe_debug", *args), 21.0)
+
+    def test_error_codes(self):
+        class AuthenticationException(Exception):
+            pass
+        self.assertEqual(error_code(AuthenticationException("bad")), 25)
+        self.assertEqual(error_code(Exception("Permission denied (password)")), 25)
+        self.assertEqual(error_code(TimeoutError("timed out")), 24)
+        self.assertEqual(error_code(KeyError("admin")), 22)
+        self.assertEqual(error_code(Exception("secret repo not found")), 22)
+        self.assertEqual(error_code(ConnectionRefusedError("refused")), 26)
+        self.assertEqual(error_code(Exception("SSHException: banner")), 27)
+        self.assertEqual(error_code(RuntimeError("boom")), 2)
 
     def test_unreachable_returns_none(self):
         p = self.Fake({})

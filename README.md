@@ -51,6 +51,20 @@ Known false alarm: if an administrator disables PoE on every port on purpose, bo
 ### Numeric metrics
 `poe_power_budget_w`, `poe_power_consumed_w`, `poe_power_utilization_pct` and `poe_ports_fault` return the number as reported (0 or more), or no data.
 
+### `poe_debug` (temporary diagnostic)
+| Code | Meaning |
+|---|---|
+| 1 | SSH worked and returned data |
+| 2 | SSH helper raised an unclassified error |
+| 3 | Command exit code was not 0 |
+| 4 | Command succeeded but returned nothing |
+| 21 | `execute_ssh_with_secret_password` does not exist on this OnSight |
+| 22 | Secret / repository / key not found |
+| 24 | Timeout |
+| 25 | Authentication failed (user or password) |
+| 26 | Network error (refused / unreachable) |
+| 27 | Other SSH error |
+
 ## Plugin identifier
 The plugin `textkey` is set in `plugins/PoEControllerPlugin.py` (class attribute `textkey`). It is shown in FortiMonitor as the application name in *Add Monitoring*. Changing it, or any `metric_textkey`, makes FortiMonitor treat it as a new plugin/metric: re-upload the `.py` and re-add it to templates.
 

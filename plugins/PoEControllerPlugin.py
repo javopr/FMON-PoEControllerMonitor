@@ -121,7 +121,20 @@ def parse_poe(outputs):
     }
 
 
-class PoEControllerPlugin(_Base):
+def error_code(exc):
+    """Map an SSH helper exception to a diagnostic code for the poe_debug metric."""
+    text = ("%s %s" % (type(exc).__name__, exc)).lower()
+    if "auth" in text or "permission denied" in text or "password" in text:
+        return 25  # authentication failed / password problem
+    if "timeout" in text or "timed out" in text:
+        return 24  # timeout
+    if isinstance(exc, KeyError) or "secret" in text or "not found" in text or "no such" in text:
+        return 22  # secret / repo / key not found
+    if "refused" in text or "unreachable" in text or "no route" in text or isinstance(exc, OSError):
+        return 26  # network: refused / unreachable
+    if "ssh" in text:
+        return 27  # other SSH error
+    return 2  # unclassified error(_Base):
     textkey = "FortiSwitch-PSE_Controller"  # PENDING: confirm org prefix
 
     METRICS = [
@@ -130,7 +143,7 @@ class PoEControllerPlugin(_Base):
         ("poe_power_consumed_w", "PoE power consumed", "PoE power in use", "W"),
         ("poe_power_utilization_pct", "PoE power utilization", "Consumed / budget", "%"),
         ("poe_ports_status", "PoE ports status", "1 = OK, 0 = all PoE ports Disabled (or no port data on a PoE switch)", None),
-        ("poe_debug", "PoE debug stage", "Diagnostic: 1 = SSH ok, 2 = SSH helper raised, 3 = non-zero exit code, 4 = empty output, 21 = helper missing", None),
+        ("poe_debug", "PoE debug stage", "Diagnostic: 1 ok, 2 unclassified error, 3 non-zero exit, 4 empty output, 21 helper missing, 22 secret not found, 24 timeout, 25 auth failed, 26 network, 27 other SSH", None),
         ("poe_ports_fault", "PoE ports in fault", "Ports reporting a PoE fault", None),
     ]
 
@@ -153,8 +166,8 @@ class PoEControllerPlugin(_Base):
                     bad_rc = True
             except AttributeError:
                 outputs[key], raised = "", 21
-            except Exception:
-                outputs[key], raised = "", (raised or 2)
+            except Exception as exc:
+                outputs[key], raised = "", (raised or error_code(exc))
         if any_ok:
             stage = 1
         elif raised:
