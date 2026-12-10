@@ -54,6 +54,30 @@ class RealFailure(unittest.TestCase):
         self.assertEqual(parse_poe(o)["poe_controller_status"], 0)
 
 
+class AllPortsDisabled(unittest.TestCase):
+    """Failure signature from a user screenshot: every port Status/State = Disabled."""
+
+    def _all_disabled(self):
+        import re
+        o = load("FS-448E")
+        o["inline"] = re.sub(r"Enabled\s+(Delivering Power|Searching)", "Disabled  Disabled", o["inline"])
+        return o
+
+    def test_all_disabled_is_failure(self):
+        r = parse_poe(self._all_disabled())
+        self.assertEqual(r["poe_controller_status"], 0)
+        self.assertEqual(r["poe_ports_disabled"], r["poe_ports_total"])
+        self.assertIn("Disabled", r["reason"])
+
+    def test_some_disabled_is_ok(self):
+        o = load("FS-448E")
+        o["inline"] = o["inline"].replace("port1 ", "port1 ", 1)
+        o["inline"] = __import__("re").sub(r"(port1\s+)Enabled(\s+)\S+( \S+)?", r"\1Disabled\2Disabled", o["inline"], count=1)
+        r = parse_poe(o)
+        self.assertEqual(r["poe_controller_status"], 1)
+        self.assertGreaterEqual(r["poe_ports_disabled"], 1)
+
+
 class DerivedFailures(unittest.TestCase):
     """Failure cases derived (edited) from real captures: no real failed switch yet."""
 

@@ -69,6 +69,7 @@ def parse_poe(outputs):
     consumed = _num(r"power[\s-]*consum\w*\D{0,20}?([\d.]+)", inline)
 
     ports = _parse_port_table(inline)
+    disabled = sum(1 for p in ports if p["status"].lower() == "disabled")
     faults = sum(1 for p in ports if p["error"] or FAULT_WORDS.search(p["state"]) or FAULT_WORDS.search(p["status"]))
 
     m = re.search(r"PSE\s+Controller\s*:\s*([^\r\n]+)", hardware, re.I)
@@ -89,6 +90,8 @@ def parse_poe(outputs):
         ok, reason = 0, "PoE controller firmware %s (error state)" % fw
     elif not has_poe_data:
         ok, reason = 0, "no PoE data returned by switch"
+    elif ports and disabled == len(ports):
+        ok, reason = 0, "all %d PoE ports are Disabled" % len(ports)
     elif budget == 0:
         ok, reason = 0, "PoE power budget is 0"
     else:
@@ -104,6 +107,7 @@ def parse_poe(outputs):
         "poe_firmware_version": fw or "unknown",
         "poe_pse_controller": pse or "unknown",
         "poe_ports_total": len(ports),
+        "poe_ports_disabled": disabled,
         "model": model or "unknown",
         "poe_capable": poe_capable,
         "reason": reason,
@@ -118,6 +122,7 @@ class PoEControllerPlugin(_Base):
         ("poe_power_budget_w", "PoE power budget", "Total PoE budget", "W"),
         ("poe_power_consumed_w", "PoE power consumed", "PoE power in use", "W"),
         ("poe_power_utilization_pct", "PoE power utilization", "Consumed / budget", "%"),
+        ("poe_ports_disabled", "PoE ports disabled", "Ports with PoE Status Disabled", None),
         ("poe_ports_fault", "PoE ports in fault", "Ports reporting a PoE fault", None),
     ]
 
