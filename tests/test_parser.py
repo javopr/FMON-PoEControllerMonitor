@@ -1,6 +1,6 @@
 import glob, os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "plugins"))
-from PoEControllerPlugin import parse_poe  # noqa: E402
+from PoEControllerPlugin import parse_poe, PoEControllerPlugin  # noqa: E402
 
 S = os.path.join(os.path.dirname(__file__), "samples")
 
@@ -73,6 +73,28 @@ class DerivedFailures(unittest.TestCase):
         r = parse_poe({"system": "Version: FortiSwitch-124E v7.0.0,build0100"})
         self.assertEqual(r["poe_controller_status"], 1)
         self.assertFalse(r["poe_capable"])
+
+
+class PluginTests(unittest.TestCase):
+    class Fake(PoEControllerPlugin):
+        def __init__(self, outputs):
+            self.outputs, self.calls = outputs, 0
+
+        def execute_ssh_with_secret_password(self, cmd, hostname, username, repo="local"):
+            self.calls += 1
+            return 0, self.outputs.get(cmd, ""), ""
+
+    def test_get_data_returns_float(self):
+        o = load("FS-124F")
+        p = self.Fake({"get system status": o["system"], "get hardware status": o["hardware"],
+                       "get switch poe inline": o["inline"]})
+        args = (None, 1, "h", "snmp", None, [], {})
+        self.assertEqual(p.get_data("poe_controller_status", *args), 1.0)
+        self.assertEqual(p.get_data("poe_power_budget_w", *args), 370.0)
+
+    def test_unreachable_returns_none(self):
+        p = self.Fake({})
+        self.assertIsNone(p.get_data("poe_controller_status", None, 1, "h", "snmp", None, [], {}))
 
 
 if __name__ == "__main__":

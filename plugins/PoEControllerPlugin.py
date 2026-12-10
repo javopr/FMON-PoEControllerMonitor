@@ -4,13 +4,15 @@ Single file on purpose: upload it as-is to /usr/share/onsight/custom-metrics/.
 Collects CLI output over SSH and parses it with tolerant regexes so it works
 across FortiSwitch models / FortiSwitchOS versions.
 
-PENDING (see PENDING.md): confirm get_data() return format against
-TemplatePlugin.py, SSH auth method, and parser against real device output.
+get_data() must return a float (or None when no value is available), so only
+numeric metrics are exposed. SSH helpers return (return_code, stdout, stderr).
 """
 import re
 
+import json
+
 try:  # Present on the OnSight; absent when running unit tests locally.
-    from plugin_base import MetricPlugin as _Base  # PENDING: confirm real import from TemplatePlugin.py
+    from CustomMetricPlugin import CustomMetricPlugin as _Base
 except Exception:  # pragma: no cover
     _Base = object
 
@@ -112,24 +114,39 @@ class PoEControllerPlugin(_Base):
         ("poe_power_consumed_w", "PoE power consumed", "PoE power in use", "W"),
         ("poe_power_utilization_pct", "PoE power utilization", "Consumed / budget", "%"),
         ("poe_ports_fault", "PoE ports in fault", "Ports reporting a PoE fault", None),
-        ("poe_firmware_version", "PoE firmware version", "PoE controller firmware", None),
-        ("poe_pse_controller", "PoE PSE controller", "PSE chip (e.g. PD69210)", None),
     ]
 
     def get_metadata(self):
         return [{"metric_textkey": k, "name": n, "description": d, "unit": u,
                  "resource_options": []} for k, n, d, u in self.METRICS]
 
-    def get_data(self, textkey, option, instance_id, hostname, device_type,
-                 device_sub_type, tags, attributes):
-        # PENDING: auth. Using the OnSight secret store helper; username default is a placeholder.
-        username = (attributes or {}).get("ssh_username", "admin")
-        outputs = {}
+    CACHE_TTL = 30  # seconds; get_data() is called once per metric, share one SSH round-trip
+
+    def _collect(self, hostname, username):
+        outputs, any_ok = {}, False
         for key, cmd in COMMANDS.items():
             try:
-                outputs[key] = self.execute_ssh_with_secret_password(cmd, hostname, username)
+                rc, out, _err = self.execute_ssh_with_secret_password(cmd, hostname, username)
+                outputs[key] = out or ""
+                any_ok = any_ok or (rc == 0 and bool(out))
             except Exception:
                 outputs[key] = ""
-        result = parse_poe(outputs)
-        # PENDING: confirm return format (single value vs. dict) from TemplatePlugin.py.
-        return result.get(textkey)
+        return parse_poe(outputs) if any_ok else None
+
+    def get_data(self, textkey, option, instance_id, hostname, device_type,
+                 device_sub_type, tags, attributes):
+        # PENDING: auth method/username source (placeholder: attribute or 'admin').
+        username = (attributes or {}).get("ssh_username", "admin")
+        key = "poe:%s" % hostname
+        result = None
+        if hasattr(self, "get_cache"):
+            cached = self.get_cache(key)
+            result = json.loads(cached) if cached else None
+        if result is None:
+            result = self._collect(hostname, username)
+            if result is not None and hasattr(self, "set_cache"):
+                self.set_cache(key, json.dumps(result), ttl=self.CACHE_TTL)
+        if result is None:
+            return None  # switch unreachable: no data, not a PoE failure
+        value = result.get(textkey)
+        return float(value) if isinstance(value, (int, float)) else None

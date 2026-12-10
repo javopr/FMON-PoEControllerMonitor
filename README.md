@@ -4,6 +4,8 @@ FortiMonitor **OnSight custom metric plugin** (Python) that checks whether the P
 
 > Status: scaffold. See [PENDING.md](PENDING.md).
 
+FortiMonitor metrics must be numeric, so firmware version and PSE chip are parsed (used for the status decision) but not exposed as metrics.
+
 ## Commands collected
 `get system status`, `get hardware status`, `get switch poe inline`
 
@@ -13,8 +15,6 @@ FortiMonitor **OnSight custom metric plugin** (Python) that checks whether the P
 | `poe_controller_status` | 1 = OK, 0 = failed |
 | `poe_power_budget_w` / `poe_power_consumed_w` / `poe_power_utilization_pct` | Power figures |
 | `poe_ports_fault` | Ports reporting a fault |
-| `poe_firmware_version` | PoE controller firmware |
-| `poe_pse_controller` | PSE chip (e.g. PD69210) |
 
 Validated on FortiSwitch 110G, 124F, 148F, 424E and 448E (FortiSwitchOS 7.6.6). Status is 0 when the PoE firmware is `0.0.0.0` or `15.15.15.15` (controller error state per Fortinet), when a PoE model returns no PoE data, or when the budget is 0. Ports with text in the `Error` column of `get switch poe inline` count as faults. Non-PoE switches report 1.
 
