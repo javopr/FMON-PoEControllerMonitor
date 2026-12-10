@@ -1,0 +1,21 @@
+get switch poe inline
+Unit Power Budget: 200.00W
+Unit Guard Band: 19.00W
+Unit Power Consumption: 3.70W
+Unit Poe Power Mode : Priority Based.
+
+
+Interface   Status    State             Max-Power(W)   Power-consumption(W)   Priority   Class   Error
+------------------------------------------------------------------------------------------------------------
+port1       Enabled   Delivering Power  16.2           1.70                   Low        1       
+port2       Enabled   Searching         0.00           0.00                   Low        0       
+port3       Enabled   Delivering Power  16.2           2.00                   Low        1       
+port4       Enabled   Searching         0.00           0.00                   Low        0       
+port5       Enabled   Searching         0.00           0.00                   Low        0       
+port6       Enabled   Searching         0.00           0.00                   Low        0       
+port7       Enabled   Searching         0.00           0.00                   Low        0       
+port8       Enabled   Searching         0.00           0.00                   Low        0       
+port9       Enabled   Searching         0.00           0.00                   Low        0       
+port10      Enabled   Searching         0.00           0.00                   Low        0       
+
+SANITIZED # 

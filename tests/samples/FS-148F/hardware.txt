@@ -1,0 +1,10 @@
+get hardware status
+Model name: FortiSwitch-148F-FPOE
+CPU: MIPS interAptiv (multi) V2.0
+RAM: 479 MB
+MTD Flash: 64 MB /dev/mtd
+Hard disk: not available
+Poe Firmware Version:2.2.3
+PSE Controller: PD69210
+
+SANITIZED # 

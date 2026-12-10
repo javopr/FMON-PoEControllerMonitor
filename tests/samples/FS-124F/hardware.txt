@@ -1,0 +1,10 @@
+get hardware status
+Model name: FortiSwitch-124F-FPOE
+CPU: MIPS 34Kc V5.5
+RAM: 493 MB
+MTD Flash: 64 MB /dev/mtd
+Hard disk: not available
+Poe Firmware Version:2.2.3
+PSE Controller: PD69210
+
+SANITIZED # 

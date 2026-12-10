@@ -1,0 +1,10 @@
+get hardware status
+Model name: FortiSwitch-110G-FPOE
+CPU: MIPS interAptiv (multi) V2.0
+RAM: 986 MB
+MTD Flash: 890 MB /dev/mtd
+Hard disk: not available
+Poe Firmware Version:1.0.1.8
+PSE Controller: RTL8239
+
+SANITIZED # 

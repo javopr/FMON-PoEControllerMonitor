@@ -1,0 +1,13 @@
+diagnose switch poe status port1
+
+Port(1) Power:0.00W,	Power-Status: Searching
+Power-Up Mode: Normal Mode
+Remote Power Device Type: PD None
+Power Class: 0
+Defined Max Power: 0.0W, Priority: Low.
+Voltage: 0.00V
+Current: 0mA
+Temperature: 23.75 Centigrade
+LLDP PoE negotiation enabled.
+
+SANITIZED # 

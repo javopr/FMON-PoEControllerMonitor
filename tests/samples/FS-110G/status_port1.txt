@@ -1,0 +1,14 @@
+diagnose switch poe status port1
+
+Port(1) Power:1.70W,	Power-Status: Delivering Power
+Power-Up Mode: Normal Mode
+Remote Power Device Type: IEEE802.3AF PD
+Power Class: 1
+Defined Max Power: 16.2W, Priority: Low.
+Voltage: 53.10V
+Current: 32mA
+LLDP PoE negotiation enabled.
+PD requested power is 3.60
+PSE allocated power is 4.40
+
+SANITIZED # 

@@ -1,0 +1,10 @@
+get hardware status
+Model name: FortiSwitch-448E-FPOE
+CPU: ARMv7 Processor rev 1 (v7l)
+RAM: 751 MB
+MTD Flash: 385 MB /dev/mtd
+Hard disk: not available
+Poe Firmware Version:1.2.0.8
+PSE Controller: BCM59136
+
+SANITIZED # 

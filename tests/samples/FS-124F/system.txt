@@ -1,0 +1,17 @@
+get system status
+Version: FortiSwitch-124F-FPOE v7.6.6,build1137,251212 (GA)
+Serial-Number: SANITIZED
+Firmware Signature: valid(1)
+Boot: Coldboot 
+BIOS version: 04000017
+System Part-Number: P25482-03
+Burn in MAC: 00:00:00:00:00:00
+Hostname: SANITIZED
+Security mode: none
+Security level: high
+Distribution: International (r)
+Branch point: 1137 
+System time: Thu Dec 10 11:27:19 2026
+Private Data Encryption : Disabled 
+
+SANITIZED # 

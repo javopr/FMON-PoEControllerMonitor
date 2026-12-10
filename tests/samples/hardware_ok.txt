@@ -1,2 +1,0 @@
-Model name: FortiSwitch-124E-FPOE
-Poe Firmware Version:2.1.8

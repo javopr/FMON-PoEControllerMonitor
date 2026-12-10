@@ -1,43 +1,78 @@
-import os, sys, unittest
+import glob, os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "plugins"))
 from PoEControllerPlugin import parse_poe  # noqa: E402
 
 S = os.path.join(os.path.dirname(__file__), "samples")
 
 
-def load(name):
-    with open(os.path.join(S, name), encoding="utf-8") as f:
-        return f.read()
+def load(model):
+    d = os.path.join(S, model)
+    out = {}
+    for k in ("system", "hardware", "inline"):
+        with open(os.path.join(d, k + ".txt"), encoding="utf-8") as f:
+            out[k] = f.read()
+    return out
 
 
-class ParserTests(unittest.TestCase):
-    def test_healthy(self):
-        r = parse_poe({"system": load("system_poe.txt"), "hardware": load("hardware_ok.txt"),
-                       "inline": load("inline_ok.txt")})
-        self.assertEqual(r["poe_controller_status"], 1)
-        self.assertEqual(r["poe_firmware_version"], "2.1.8")
-        self.assertEqual(r["poe_power_budget_w"], 370.0)
-        self.assertEqual(r["poe_ports_fault"], 0)
+# Real captures from FortiSwitchOS 7.6.6 (hostname/serial/MAC sanitized).
+EXPECTED = {
+    "FS-124F": ("2.2.3", "PD69210", 370.0, 18.0, 24),
+    "FS-148F": ("2.2.3", "PD69210", 740.0, 43.0, 48),
+    "FS-110G": ("1.0.1.8", "RTL8239", 200.0, 3.7, 8),
+    "FS-448E": ("1.2.0.8", "BCM59136", 800.0, 32.8, 48),
+    "FS-424E": ("1.7.0.1", "BCM59121", 421.0, 31.9, 24),
+}
+
+
+class RealSamples(unittest.TestCase):
+    def test_all_models_healthy(self):
+        for model, (fw, pse, budget, cons, nports) in EXPECTED.items():
+            with self.subTest(model=model):
+                r = parse_poe(load(model))
+                self.assertEqual(r["poe_controller_status"], 1, r)
+                self.assertEqual(r["poe_firmware_version"], fw)
+                self.assertEqual(r["poe_pse_controller"], pse)
+                self.assertEqual(r["poe_power_budget_w"], budget)
+                self.assertEqual(r["poe_power_consumed_w"], cons)
+                self.assertGreaterEqual(r["poe_ports_total"], nports)
+                self.assertEqual(r["poe_ports_fault"], 0)
+
+
+class DerivedFailures(unittest.TestCase):
+    """Failure cases derived (edited) from real captures: no real failed switch yet."""
 
     def test_bad_firmware(self):
-        r = parse_poe({"system": load("system_poe.txt"), "hardware": load("hardware_bad.txt"),
-                       "inline": ""})
+        o = load("FS-124F")
+        o["hardware"] = o["hardware"].replace("2.2.3", "15.15.15.15")
+        r = parse_poe(o)
         self.assertEqual(r["poe_controller_status"], 0)
         self.assertIn("15.15.15.15", r["reason"])
 
+    def test_zero_firmware(self):
+        o = load("FS-124F")
+        o["hardware"] = o["hardware"].replace("2.2.3", "0.0.0.0")
+        self.assertEqual(parse_poe(o)["poe_controller_status"], 0)
+
     def test_no_poe_data_on_poe_model(self):
-        r = parse_poe({"system": load("system_poe.txt")})
+        r = parse_poe({"system": load("FS-124F")["system"]})
         self.assertEqual(r["poe_controller_status"], 0)
+
+    def test_zero_budget(self):
+        o = load("FS-124F")
+        o["inline"] = o["inline"].replace("370.00W", "0.00W")
+        self.assertEqual(parse_poe(o)["poe_controller_status"], 0)
+
+    def test_error_column_counted(self):
+        o = load("FS-124F")
+        o["inline"] = o["inline"].replace(
+            "port2       Enabled   Searching         0.00           0.00                   Low        0       ",
+            "port2       Enabled   Searching         0.00           0.00                   Low        0       Short circuit")
+        self.assertEqual(parse_poe(o)["poe_ports_fault"], 1)
 
     def test_non_poe_switch_is_ok(self):
         r = parse_poe({"system": "Version: FortiSwitch-124E v7.0.0,build0100"})
         self.assertEqual(r["poe_controller_status"], 1)
         self.assertFalse(r["poe_capable"])
-
-    def test_port_fault_counted(self):
-        r = parse_poe({"system": load("system_poe.txt"), "hardware": load("hardware_ok.txt"),
-                       "inline": load("inline_fault.txt")})
-        self.assertEqual(r["poe_ports_fault"], 1)
 
 
 if __name__ == "__main__":

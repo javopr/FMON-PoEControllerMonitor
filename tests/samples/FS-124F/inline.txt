@@ -1,0 +1,36 @@
+get switch poe inline
+Unit Power Budget: 370.00W
+Unit Guard Band: 19.00W
+Unit Power Consumption: 18.00W
+Unit Temperature: 56.00 Centigrade
+Unit Poe Power Mode : Priority Based.
+
+
+Interface   Status    State             Max-Power(W)   Power-consumption(W)   Priority   Class   Error
+------------------------------------------------------------------------------------------------------------
+port1       Enabled   Delivering Power  16.2           1.90                   Low        1       
+port2       Enabled   Searching         0.00           0.00                   Low        0       
+port3       Enabled   Searching         0.00           0.00                   Low        0       
+port4       Enabled   Searching         0.00           0.00                   Low        0       
+port5       Enabled   Delivering Power  30.0           6.50                   Low        4       
+port6       Enabled   Delivering Power  16.2           1.90                   Low        1       
+port7       Enabled   Delivering Power  16.2           2.10                   Low        1       
+port8       Enabled   Delivering Power  16.2           2.00                   Low        1       
+port9       Enabled   Searching         0.00           0.00                   Low        0       
+port10      Enabled   Delivering Power  16.2           2.10                   Low        1       
+port11      Enabled   Searching         0.00           0.00                   Low        0       
+port12      Enabled   Searching         0.00           0.00                   Low        0       
+port13      Enabled   Searching         0.00           0.00                   Low        0       
+port14      Enabled   Searching         0.00           0.00                   Low        0       
+port15      Enabled   Delivering Power  16.2           1.90                   Low        1       
+port16      Enabled   Searching         0.00           0.00                   Low        0       
+port17      Enabled   Searching         0.00           0.00                   Low        0       
+port18      Enabled   Searching         0.00           0.00                   Low        0       
+port19      Enabled   Searching         0.00           0.00                   Low        0       
+port20      Enabled   Searching         0.00           0.00                   Low        0       
+port21      Enabled   Searching         0.00           0.00                   Low        0       
+port22      Enabled   Searching         0.00           0.00                   Low        0       
+port23      Enabled   Searching         0.00           0.00                   Low        0       
+port24      Enabled   Searching         0.00           0.00                   Low        0       
+
+SANITIZED # 

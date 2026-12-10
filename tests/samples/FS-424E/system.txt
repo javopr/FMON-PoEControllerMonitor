@@ -1,0 +1,17 @@
+get system status
+Version: FortiSwitch-424E-FPOE v7.6.6,build1137,251212 (GA)
+Serial-Number: SANITIZED
+Firmware Signature: valid(1)
+Boot: N/A
+BIOS version: 04000012
+System Part-Number: P24029-04
+Burn in MAC: 00:00:00:00:00:00
+Hostname: SANITIZED
+Security mode: none
+Security level: low
+Distribution: International (r)
+Branch point: 1137 
+System time: Thu Dec 10 11:28:22 2026
+Private Data Encryption : Disabled 
+
+SANITIZED # 

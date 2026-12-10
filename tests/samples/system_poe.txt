@@ -1,1 +1,0 @@
-Version: FortiSwitch-124E-FPOE v7.0.0,build0100,210101 (GA)

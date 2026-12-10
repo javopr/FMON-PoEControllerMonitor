@@ -1,0 +1,17 @@
+get system status
+Version: FortiSwitch-148F-FPOE v7.6.6,build1137,251212 (GA)
+Serial-Number: SANITIZED
+Firmware Signature: valid(1)
+Boot: Warmboot
+BIOS version: 04000016
+System Part-Number: P25494-03
+Burn in MAC: 00:00:00:00:00:00
+Hostname: SANITIZED
+Security mode: none
+Security level: low
+Distribution: International (r)
+Branch point: 1137 
+System time: Thu Dec 10 11:28:10 2026
+Private Data Encryption : Disabled 
+
+SANITIZED # 

@@ -1,0 +1,59 @@
+get switch poe inline
+Unit Power Budget: 800.00W
+Unit Guard Band: 10.00W
+Unit Power Consumption: 32.80W
+Unit Poe Power Mode : Priority Based.
+
+
+Interface   Status    State             Max-Power(W)   Power-consumption(W)   Priority   Class   Error
+------------------------------------------------------------------------------------------------------------
+port1       Enabled   Searching         0.00           0.00                   Low        0       
+port2       Enabled   Searching         0.00           0.00                   Low        0       
+port3       Enabled   Searching         0.00           0.00                   Low        0       
+port4       Enabled   Searching         0.00           0.00                   Low        0       
+port5       Enabled   Searching         0.00           0.00                   Low        0       
+port6       Enabled   Searching         0.00           0.00                   Low        0       
+port7       Enabled   Searching         0.00           0.00                   Low        0       
+port8       Enabled   Searching         0.00           0.00                   Low        0       
+port9       Enabled   Searching         0.00           0.00                   Low        0       
+port10      Enabled   Searching         0.00           0.00                   Low        0       
+port11      Enabled   Delivering Power  16.2           1.70                   Low        1       
+port12      Enabled   Searching         0.00           0.00                   Low        0       
+port13      Enabled   Searching         0.00           0.00                   Low        0       
+port14      Enabled   Delivering Power  16.2           1.80                   Low        1       
+port15      Enabled   Searching         0.00           0.00                   Low        0       
+port16      Enabled   Searching         0.00           0.00                   Low        0       
+port17      Enabled   Searching         0.00           0.00                   Low        0       
+port18      Enabled   Searching         0.00           0.00                   Low        0       
+port19      Enabled   Delivering Power  16.2           1.70                   Low        1       
+port20      Enabled   Delivering Power  16.2           4.30                   Low        0       
+port21      Enabled   Searching         0.00           0.00                   Low        0       
+port22      Enabled   Searching         0.00           0.00                   Low        0       
+port23      Enabled   Delivering Power  16.2           4.70                   Low        0       
+port24      Enabled   Searching         0.00           0.00                   Low        0       
+port25      Enabled   Searching         0.00           0.00                   Low        0       
+port26      Enabled   Searching         0.00           0.00                   Low        0       
+port27      Enabled   Searching         0.00           0.00                   Low        0       
+port28      Enabled   Searching         0.00           0.00                   Low        0       
+port29      Enabled   Searching         0.00           0.00                   Low        0       
+port30      Enabled   Searching         0.00           0.00                   Low        0       
+port31      Enabled   Searching         0.00           0.00                   Low        0       
+port32      Enabled   Searching         0.00           0.00                   Low        0       
+port33      Enabled   Delivering Power  16.2           1.70                   Low        1       
+port34      Enabled   Delivering Power  16.2           1.80                   Low        1       
+port35      Enabled   Searching         0.00           0.00                   Low        0       
+port36      Enabled   Delivering Power  16.2           2.00                   Low        1       
+port37      Enabled   Searching         0.00           0.00                   Low        0       
+port38      Enabled   Searching         0.00           0.00                   Low        0       
+port39      Enabled   Searching         0.00           0.00                   Low        0       
+port40      Enabled   Searching         0.00           0.00                   Low        0       
+port41      Enabled   Delivering Power  30.0           6.10                   Low        4       
+port42      Enabled   Searching         0.00           0.00                   Low        0       
+port43      Enabled   Searching         0.00           0.00                   Low        0       
+port44      Enabled   Delivering Power  30.0           6.70                   Low        4       
+port45      Enabled   Searching         0.00           0.00                   Low        0       
+port46      Enabled   Searching         0.00           0.00                   Low        0       
+port47      Enabled   Searching         0.00           0.00                   Low        0       
+port48      Enabled   Searching         0.00           0.00                   Low        0       
+
+SANITIZED # 

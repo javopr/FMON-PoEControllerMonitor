@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 # Never commit real device captures with credentials/IPs
 tests/samples/real_*
+
+# Raw device captures (contain IPs/serials)
+captures/
