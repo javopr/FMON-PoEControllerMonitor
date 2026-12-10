@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.venv/
+# Never commit real device captures with credentials/IPs
+tests/samples/real_*

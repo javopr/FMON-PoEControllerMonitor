@@ -1,0 +1,4 @@
+Power Budget: 370.0W
+Power Consumption: 45.5W
+port1 Enabled 30.0 12.5 Low Class4 Delivering Power
+port2 Enabled 30.0 0.0 Low Class0 Short Circuit Fault
