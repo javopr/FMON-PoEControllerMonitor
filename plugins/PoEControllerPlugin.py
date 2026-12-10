@@ -107,7 +107,8 @@ def parse_poe(outputs):
         "poe_firmware_version": fw or "unknown",
         "poe_pse_controller": pse or "unknown",
         "poe_ports_total": len(ports),
-        "poe_ports_disabled": disabled,
+        "poe_ports_status": 0 if (poe_capable and (not ports or disabled == len(ports))) else 1,
+        "ports_disabled_count": disabled,
         "model": model or "unknown",
         "poe_capable": poe_capable,
         "reason": reason,
@@ -115,14 +116,14 @@ def parse_poe(outputs):
 
 
 class PoEControllerPlugin(_Base):
-    textkey = "com.fmon.fortiswitch.poe"  # PENDING: confirm org prefix
+    textkey = "FortiSwitch-PSE_Controller"  # PENDING: confirm org prefix
 
     METRICS = [
         ("poe_controller_status", "PoE controller status", "1 = OK, 0 = failed", None),
         ("poe_power_budget_w", "PoE power budget", "Total PoE budget", "W"),
         ("poe_power_consumed_w", "PoE power consumed", "PoE power in use", "W"),
         ("poe_power_utilization_pct", "PoE power utilization", "Consumed / budget", "%"),
-        ("poe_ports_disabled", "PoE ports disabled", "Ports with PoE Status Disabled", None),
+        ("poe_ports_status", "PoE ports status", "1 = OK, 0 = all PoE ports Disabled (or no port data on a PoE switch)", None),
         ("poe_ports_fault", "PoE ports in fault", "Ports reporting a PoE fault", None),
     ]
 

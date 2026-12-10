@@ -12,12 +12,12 @@ FortiMonitor metrics must be numeric, so firmware version and PSE chip are parse
 ## Metrics
 | Metric | Meaning |
 |---|---|
-| `poe_controller_status` | 1 = OK, 0 = failed |
+| `poe_controller_status` | 1 = OK, 0 = failed (the only values it returns) |
 | `poe_power_budget_w` / `poe_power_consumed_w` / `poe_power_utilization_pct` | Power figures |
 | `poe_ports_fault` | Ports reporting a fault |
-| `poe_ports_disabled` | Ports with PoE `Status: Disabled` |
+| `poe_ports_status` | 1 = OK, 0 = all PoE ports `Disabled` |
 
-Validated on FortiSwitch 110G, 124F, 148F, 424E and 448E (FortiSwitchOS 7.6.6). Status is 0 when all PoE ports are `Disabled` (known failure signature; also exposed as `poe_ports_disabled`), when the PSE controller is not identified (e.g. `PSE Controller: BCM59XXX (0xff)`), when the PoE firmware is `0.0.0.0` or `15.15.15.15` (controller error state per Fortinet), when a PoE model returns no PoE data, or when the budget is 0. Ports with text in the `Error` column of `get switch poe inline` count as faults. Non-PoE switches report 1.
+Validated on FortiSwitch 110G, 124F, 148F, 424E and 448E (FortiSwitchOS 7.6.6). Status is 0 when all PoE ports are `Disabled` (known failure signature; also exposed as `poe_ports_status` = 0), when the PSE controller is not identified (e.g. `PSE Controller: BCM59XXX (0xff)`), when the PoE firmware is `0.0.0.0` or `15.15.15.15` (controller error state per Fortinet), when a PoE model returns no PoE data, or when the budget is 0. Ports with text in the `Error` column of `get switch poe inline` count as faults. Non-PoE switches report 1.
 
 ## Install (OnSight)
 1. Upgrade the vCollector (`onsight check-upgrade` as root), or on the 100F upload via *Create Custom Plugins*.

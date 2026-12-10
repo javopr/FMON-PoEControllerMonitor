@@ -36,6 +36,7 @@ class RealSamples(unittest.TestCase):
                 self.assertEqual(r["poe_power_consumed_w"], cons)
                 self.assertGreaterEqual(r["poe_ports_total"], nports)
                 self.assertEqual(r["poe_ports_fault"], 0)
+                self.assertEqual(r["poe_ports_status"], 1)
 
 
 class RealFailure(unittest.TestCase):
@@ -66,7 +67,8 @@ class AllPortsDisabled(unittest.TestCase):
     def test_all_disabled_is_failure(self):
         r = parse_poe(self._all_disabled())
         self.assertEqual(r["poe_controller_status"], 0)
-        self.assertEqual(r["poe_ports_disabled"], r["poe_ports_total"])
+        self.assertEqual(r["poe_ports_status"], 0)
+        self.assertEqual(r["ports_disabled_count"], r["poe_ports_total"])
         self.assertIn("Disabled", r["reason"])
 
     def test_some_disabled_is_ok(self):
@@ -75,7 +77,8 @@ class AllPortsDisabled(unittest.TestCase):
         o["inline"] = __import__("re").sub(r"(port1\s+)Enabled(\s+)\S+( \S+)?", r"\1Disabled\2Disabled", o["inline"], count=1)
         r = parse_poe(o)
         self.assertEqual(r["poe_controller_status"], 1)
-        self.assertGreaterEqual(r["poe_ports_disabled"], 1)
+        self.assertEqual(r["poe_ports_status"], 1)
+        self.assertGreaterEqual(r["ports_disabled_count"], 1)
 
 
 class DerivedFailures(unittest.TestCase):
