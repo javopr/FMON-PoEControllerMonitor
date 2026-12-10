@@ -19,6 +19,8 @@ except Exception:  # pragma: no cover
 # SSH user used on the switches. Override per instance with the "ssh_username" attribute,
 # or change it in a local deploy copy (see README, "Deploy").
 DEFAULT_SSH_USERNAME = "admin"
+# OnSight secret repository searched by execute_ssh_with_secret_password ("local" = default store).
+SECRET_REPO = "local"
 
 COMMANDS = {
     "system": "get system status",
@@ -128,6 +130,7 @@ class PoEControllerPlugin(_Base):
         ("poe_power_consumed_w", "PoE power consumed", "PoE power in use", "W"),
         ("poe_power_utilization_pct", "PoE power utilization", "Consumed / budget", "%"),
         ("poe_ports_status", "PoE ports status", "1 = OK, 0 = all PoE ports Disabled (or no port data on a PoE switch)", None),
+        ("poe_debug", "PoE debug stage", "Diagnostic: 1 = SSH ok, 2 = SSH helper raised, 3 = non-zero exit code, 4 = empty output, 21 = helper missing", None),
         ("poe_ports_fault", "PoE ports in fault", "Ports reporting a PoE fault", None),
     ]
 
@@ -138,28 +141,43 @@ class PoEControllerPlugin(_Base):
     CACHE_TTL = 30  # seconds; get_data() is called once per metric, share one SSH round-trip
 
     def _collect(self, hostname, username):
-        outputs, any_ok = {}, False
+        """Run the commands; return {"debug": <stage code>, "result": parsed dict or None}."""
+        outputs, any_ok, raised, bad_rc = {}, False, 0, False
         for key, cmd in COMMANDS.items():
             try:
-                rc, out, _err = self.execute_ssh_with_secret_password(cmd, hostname, username)
+                rc, out, _err = self.execute_ssh_with_secret_password(cmd, hostname, username, SECRET_REPO)
                 outputs[key] = out or ""
-                any_ok = any_ok or (rc == 0 and bool(out))
+                if rc == 0 and out:
+                    any_ok = True
+                elif rc != 0:
+                    bad_rc = True
+            except AttributeError:
+                outputs[key], raised = "", 21
             except Exception:
-                outputs[key] = ""
-        return parse_poe(outputs) if any_ok else None
+                outputs[key], raised = "", (raised or 2)
+        if any_ok:
+            stage = 1
+        elif raised:
+            stage = raised
+        else:
+            stage = 3 if bad_rc else 4
+        return {"debug": stage, "result": parse_poe(outputs) if any_ok else None}
 
     def get_data(self, textkey, option, instance_id, hostname, device_type,
                  device_sub_type, tags, attributes):
         username = (attributes or {}).get("ssh_username", DEFAULT_SSH_USERNAME)
         key = "poe:%s" % hostname
-        result = None
+        data = None
         if hasattr(self, "get_cache"):
             cached = self.get_cache(key)
-            result = json.loads(cached) if cached else None
-        if result is None:
-            result = self._collect(hostname, username)
-            if result is not None and hasattr(self, "set_cache"):
-                self.set_cache(key, json.dumps(result), ttl=self.CACHE_TTL)
+            data = json.loads(cached) if cached else None
+        if data is None:
+            data = self._collect(hostname, username)
+            if hasattr(self, "set_cache"):
+                self.set_cache(key, json.dumps(data), ttl=self.CACHE_TTL)
+        if textkey == "poe_debug":
+            return float(data["debug"])
+        result = data["result"]
         if result is None:
             return None  # switch unreachable: no data, not a PoE failure
         value = result.get(textkey)

@@ -135,6 +135,24 @@ class PluginTests(unittest.TestCase):
         self.assertEqual(p.get_data("poe_controller_status", *args), 1.0)
         self.assertEqual(p.get_data("poe_power_budget_w", *args), 370.0)
 
+    def test_debug_codes(self):
+        o = load("FS-124F")
+        ok = self.Fake({"get system status": o["system"], "get hardware status": o["hardware"],
+                        "get switch poe inline": o["inline"]})
+        args = (None, 1, "h", "snmp", None, [], {})
+        self.assertEqual(ok.get_data("poe_debug", *args), 1.0)
+        self.assertEqual(self.Fake({}).get_data("poe_debug", *args), 4.0)
+
+        class Boom(self.Fake):
+            def execute_ssh_with_secret_password(self, *a, **k):
+                raise RuntimeError("auth failed")
+        self.assertEqual(Boom({}).get_data("poe_debug", *args), 2.0)
+
+        class NoHelper(PoEControllerPlugin):
+            def __init__(self):
+                pass
+        self.assertEqual(NoHelper().get_data("poe_debug", *args), 21.0)
+
     def test_unreachable_returns_none(self):
         p = self.Fake({})
         self.assertIsNone(p.get_data("poe_controller_status", None, 1, "h", "snmp", None, [], {}))
