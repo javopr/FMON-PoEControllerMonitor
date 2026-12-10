@@ -16,6 +16,10 @@ try:  # Present on the OnSight; absent when running unit tests locally.
 except Exception:  # pragma: no cover
     _Base = object
 
+# SSH user used on the switches. Override per instance with the "ssh_username" attribute,
+# or change it in a local deploy copy (see README, "Deploy").
+DEFAULT_SSH_USERNAME = "admin"
+
 COMMANDS = {
     "system": "get system status",
     "hardware": "get hardware status",
@@ -146,8 +150,7 @@ class PoEControllerPlugin(_Base):
 
     def get_data(self, textkey, option, instance_id, hostname, device_type,
                  device_sub_type, tags, attributes):
-        # PENDING: auth method/username source (placeholder: attribute or 'admin').
-        username = (attributes or {}).get("ssh_username", "admin")
+        username = (attributes or {}).get("ssh_username", DEFAULT_SSH_USERNAME)
         key = "poe:%s" % hostname
         result = None
         if hasattr(self, "get_cache"):

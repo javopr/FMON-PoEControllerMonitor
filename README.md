@@ -60,6 +60,9 @@ The plugin `textkey` is set in `plugins/PoEControllerPlugin.py` (class attribute
 3. Configure SSH credentials in the OnSight secret store / `ssh-keys` directory.
 4. Assign the metrics to the FortiSwitch instance and set thresholds in FortiMonitor.
 
+## Deploy
+The repo keeps a placeholder SSH user (`DEFAULT_SSH_USERNAME`). `python build_deploy.py <ssh_user>` writes `dist/PoEControllerPlugin.py` (git-ignored) with your real user; upload that file to the OnSight. `execute_ssh_with_secret_password` needs a stored secret for that user and each switch hostname in the OnSight *Secrets*.
+
 ## Tests
 `python -m unittest discover tests`
 

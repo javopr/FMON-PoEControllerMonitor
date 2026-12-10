@@ -6,3 +6,5 @@ tests/samples/real_*
 
 # Raw device captures (contain IPs/serials)
 captures/
+# Local deploy copy with the real SSH username
+dist/
