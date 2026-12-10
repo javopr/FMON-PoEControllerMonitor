@@ -71,8 +71,11 @@ def parse_poe(outputs):
     ports = _parse_port_table(inline)
     faults = sum(1 for p in ports if p["error"] or FAULT_WORDS.search(p["state"]) or FAULT_WORDS.search(p["status"]))
 
-    m = re.search(r"PSE\s+Controller\s*:\s*(\S+)", hardware, re.I)
-    pse = m.group(1) if m else None
+    m = re.search(r"PSE\s+Controller\s*:\s*([^\r\n]+)", hardware, re.I)
+    pse_raw = m.group(1).strip() if m else None
+    pse = pse_raw.split()[0] if pse_raw else None
+    # Failed controller shows an unidentified chip, e.g. "BCM59XXX (0xff)".
+    pse_failed = bool(pse_raw and re.search(r"XXX|\(0xff\)", pse_raw, re.I))
 
     has_poe_data = bool(fw or budget is not None or ports)
     poe_capable = bool((model and re.search(r"poe", model, re.I)) or has_poe_data)
@@ -80,6 +83,8 @@ def parse_poe(outputs):
     reason = ""
     if not poe_capable:
         ok = 1  # nothing to monitor on a non-PoE switch
+    elif pse_failed:
+        ok, reason = 0, "PSE controller not identified: %s" % pse_raw
     elif fw in BAD_POE_FIRMWARE:
         ok, reason = 0, "PoE controller firmware %s (error state)" % fw
     elif not has_poe_data:

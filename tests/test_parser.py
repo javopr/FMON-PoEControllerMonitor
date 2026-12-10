@@ -38,6 +38,22 @@ class RealSamples(unittest.TestCase):
                 self.assertEqual(r["poe_ports_fault"], 0)
 
 
+class RealFailure(unittest.TestCase):
+    """Real failed-controller signature (from a user screenshot): PSE Controller: BCM59XXX (0xff)."""
+
+    def test_pse_not_identified(self):
+        with open(os.path.join(S, "FS-448E-FAILED", "hardware.txt"), encoding="utf-8") as f:
+            hw = f.read()
+        r = parse_poe({"system": load("FS-448E")["system"], "hardware": hw, "inline": ""})
+        self.assertEqual(r["poe_controller_status"], 0)
+        self.assertIn("BCM59XXX", r["reason"])
+
+    def test_pse_failure_even_if_inline_looks_fine(self):
+        o = load("FS-448E")
+        o["hardware"] = o["hardware"].replace("BCM59136", "BCM59XXX (0xff)")
+        self.assertEqual(parse_poe(o)["poe_controller_status"], 0)
+
+
 class DerivedFailures(unittest.TestCase):
     """Failure cases derived (edited) from real captures: no real failed switch yet."""
 
